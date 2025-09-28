@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Puzzle</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: linear-gradient(135deg,#ffe6eb,#e0f0ff);
+    }
+    h2 {
+      margin-bottom: 15px;
+      color: #2964ec;
+    }
+    .puzzle {
+      display: grid;
+      grid-template-columns: repeat(3,100px);
+      grid-template-rows: repeat(3,100px);
+      gap: 4px;
+    }
+    .piece {
+      width: 100px;
+      height: 100px;
+      background: #ddd;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.2rem;
+      font-weight: bold;
+      border-radius: 6px;
+      cursor: grab;
+      user-select: none;
+      transition: background 0.3s;
+    }
+    .piece.correct {
+      background: #b2f2bb;
+    }
+    .hidden {
+      display: none;
+    }
+    .confess {
+      margin-top: 20px;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 1s ease;
+    }
+    .confess.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .btns {
+      margin-top: 15px;
+    }
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 25px;
+      margin: 5px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .accept {
+      background: #6b81ff;
+      color: white;
+    }
+    .reject {
+      background: #ccc;
+      color: #333;
+      position: relative;
+    }
+    /* efek hati jatuh */
+    .heart {
+      position: fixed;
+      top: -20px;
+      font-size: 20px;
+      animation: fall 3s linear forwards;
+      pointer-events: none;
+    }
+    @keyframes fall {
+      to {
+        transform: translateY(100vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h2>Susun Puzzle ini untuk lihat isinya</h2>
+  <div class="puzzle" id="puzzle"></div>
+
+  <div class="confess" id="confessBox">
+    <h2>For You...</h2>
+    <p>Cuma Mau Bilang...<br> Hai Sayangg💕</p>
+    <div class="btns">
+      <button class="accept" id="acceptBtn">Hai Juga 💖</button>
+      <button class="reject" id="rejectBtn">prett 🙈</button>
+    </div>
+  </div>
+
+  <script>
+    const puzzle = document.getElementById('puzzle');
+    const confessBox = document.getElementById('confessBox');
+    const rejectBtn = document.getElementById('rejectBtn');
+    const acceptBtn = document.getElementById('acceptBtn');
+
+    // buat puzzle (3x3)
+    let order = [1,2,3,4,5,6,7,8,9];
+    // acak urutan
+    order = order.sort(()=>Math.random()-0.5);
+
+    order.forEach(num=>{
+      const piece = document.createElement('div');
+      piece.classList.add('piece');
+      piece.textContent = num;
+      piece.setAttribute('draggable',true);
+      piece.dataset.value = num;
+      puzzle.appendChild(piece);
+    });
+
+    let dragged;
+
+    document.querySelectorAll('.piece').forEach(piece=>{
+      piece.addEventListener('dragstart',()=>{
+        dragged = piece;
+      });
+      piece.addEventListener('dragover',e=>{
+        e.preventDefault();
+      });
+      piece.addEventListener('drop',()=>{
+        if(dragged!==piece){
+          const temp = piece.textContent;
+          piece.textContent = dragged.textContent;
+          dragged.textContent = temp;
+
+          const tempVal = piece.dataset.value;
+          piece.dataset.value = dragged.dataset.value;
+          dragged.dataset.value = tempVal;
+
+          checkPuzzle();
+        }
+      });
+    });
+
+    function checkPuzzle(){
+      let correct = true;
+      document.querySelectorAll('.piece').forEach((p,i)=>{
+        if(p.dataset.value == i+1){
+          p.classList.add('correct');
+        } else {
+          p.classList.remove('correct');
+          correct = false;
+        }
+      });
+      if(correct){
+        setTimeout(()=>{
+          confessBox.classList.add('show');
+        },500);
+      }
+    }
+
+    // tombol tolak lari-lari
+    rejectBtn.addEventListener('mouseover', () => {
+      const x = Math.random() * (window.innerWidth - 100);
+      const y = Math.random() * (window.innerHeight - 50);
+      rejectBtn.style.position = 'fixed';
+      rejectBtn.style.left = x + 'px';
+      rejectBtn.style.top = y + 'px';
+    });
+
+    // tombol terima = hujan hati
+    acceptBtn.addEventListener('click', () => {
+      for(let i=0; i<30; i++){
+        const heart = document.createElement('div');
+        heart.className = 'heart';
+        heart.textContent = '❤️';
+        heart.style.left = Math.random()*100 + 'vw';
+        heart.style.animationDuration = (2+Math.random()*3)+'s';
+        document.body.appendChild(heart);
+        setTimeout(()=>heart.remove(), 5000);
+      }
+      alert("Yeay! lopyu 😍💖");
+    });
+  </script>
+</body>
+</html>
