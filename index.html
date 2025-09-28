@@ -17,7 +17,8 @@
     }
     h2 {
       margin-bottom: 15px;
-      color: #2964ec;
+      color: #706bff;
+      text-align: center;
     }
     .puzzle {
       display: grid;
@@ -35,15 +36,16 @@
       font-size: 1.2rem;
       font-weight: bold;
       border-radius: 6px;
-      cursor: grab;
+      cursor: pointer;
       user-select: none;
-      transition: background 0.3s;
+      transition: background 0.3s, transform 0.2s;
     }
     .piece.correct {
       background: #b2f2bb;
     }
-    .hidden {
-      display: none;
+    .piece.selected {
+      background: #ffd6e0;
+      transform: scale(1.1);
     }
     .confess {
       margin-top: 20px;
@@ -69,7 +71,7 @@
       font-weight: 600;
     }
     .accept {
-      background: #6b81ff;
+      background: #936bff;
       color: white;
     }
     .reject {
@@ -99,10 +101,10 @@
 
   <div class="confess" id="confessBox">
     <h2>For You...</h2>
-    <p>Cuma Mau Bilang...<br> Hai Sayangg💕</p>
+    <p>Cuma Mau Bilang...<br>Hai Sayang 💕</p>
     <div class="btns">
       <button class="accept" id="acceptBtn">Hai Juga 💖</button>
-      <button class="reject" id="rejectBtn">prett 🙈</button>
+      <button class="reject" id="rejectBtn">Prett 🙈</button>
     </div>
   </div>
 
@@ -121,29 +123,34 @@
       const piece = document.createElement('div');
       piece.classList.add('piece');
       piece.textContent = num;
-      piece.setAttribute('draggable',true);
       piece.dataset.value = num;
       puzzle.appendChild(piece);
     });
 
-    let dragged;
+    let firstSelected = null;
 
     document.querySelectorAll('.piece').forEach(piece=>{
-      piece.addEventListener('dragstart',()=>{
-        dragged = piece;
-      });
-      piece.addEventListener('dragover',e=>{
-        e.preventDefault();
-      });
-      piece.addEventListener('drop',()=>{
-        if(dragged!==piece){
+      piece.addEventListener('click',()=>{
+        if(!firstSelected){
+          firstSelected = piece;
+          piece.classList.add('selected');
+        } else if(firstSelected === piece){
+          // klik lagi = batal
+          piece.classList.remove('selected');
+          firstSelected = null;
+        } else {
+          // tukar isi
           const temp = piece.textContent;
-          piece.textContent = dragged.textContent;
-          dragged.textContent = temp;
-
           const tempVal = piece.dataset.value;
-          piece.dataset.value = dragged.dataset.value;
-          dragged.dataset.value = tempVal;
+
+          piece.textContent = firstSelected.textContent;
+          piece.dataset.value = firstSelected.dataset.value;
+
+          firstSelected.textContent = temp;
+          firstSelected.dataset.value = tempVal;
+
+          firstSelected.classList.remove('selected');
+          firstSelected = null;
 
           checkPuzzle();
         }
